@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⏰ ENTRADAS Y SALIDAS - Asistencia de reloj</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3a0ca3;
+            --accent-color: #4cc9f0;
+            --success-color: #4ade80;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --dark-color: #1e293b;
+            --light-color: #f8fafc;
+            --gray-color: #64748b;
+            --card-bg: #ffffff;
+            --card-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .dark-mode {
+            --primary-color: #6366f1;
+            --secondary-color: #8b5cf6;
+            --accent-color: #06b6d4;
+            --dark-color: #f8fafc;
+            --light-color: #0f172a;
+            --gray-color: #94a3b8;
+            --card-bg: #1e293b;
+            --card-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            color: var(--dark-color);
+            min-height: 100vh;
+            transition: var(--transition);
+        }
+
+        body.dark-mode {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header Styles */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            margin-bottom: 30px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: pulse 2s infinite;
+        }
+
+        .logo i {
+            color: white;
+            font-size: 24px;
+        }
+
+        .logo-text h1 {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 5px;
+        }
+
+        .logo-text p {
+            color: var(--gray-color);
+            font-size: 14px;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .theme-toggle {
+            background: var(--card-bg);
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--card-shadow);
+        }
+
+        .theme-toggle:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .theme-toggle i {
+            font-size: 20px;
+            color: var(--dark-color);
+            transition: var(--transition);
+        }
+
+        /* Control Panel */
+        .control-panel {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: var(--card-shadow);
+            animation: fadeInUp 0.8s ease 0.2s backwards;
+        }
+
+        .panel-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .panel-title i {
+            color: var(--primary-color);
+            font-size: 24px;
+        }
+
+        .panel-title h2 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .file-upload-area {
+            border: 2px dashed var(--gray-color);
+            border-radius: 12px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .file-upload-area:hover {
+            border-color: var(--primary-color);
+            background: rgba(67, 97, 238, 0.05);
+        }
+
+        .file-upload-area i {
+            font-size: 48px;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        .file-upload-area p {
+            color: var(--gray-color);
+            margin-bottom: 10px;
+        }
+
+        .file-upload-area span {
+            font-size: 12px;
+            color: var(--gray-color);
+        }
+
+        #fileInput {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        /* Date Input Panel */
+        .date-panel {
+            background: linear-gradient(135deg, rgba(67, 97, 238, 0.05), rgba(58, 12, 163, 0.05));
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(67, 97, 238, 0.2);
+        }
+
+        .date-panel-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+        }
+
+        .date-panel-title i {
+            font-size: 20px;
+        }
+
+        .date-panel-title h3 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .date-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .date-input-item {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .date-input-item label {
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--primary-color);
+            text-align: center;
+        }
+
+        .date-input-item input {
+            padding: 12px 15px;
+            border: 2px solid rgba(67, 97, 238, 0.2);
+            border-radius: 10px;
+            background: var(--card-bg);
+            color: var(--dark-color);
+            font-family: monospace;
+            font-size: 14px;
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        .date-input-item input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+
+        .date-input-item input:hover {
+            border-color: var(--primary-color);
+        }
+
+        .date-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success-color), #16a34a);
+            color: white;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, var(--warning-color), #d97706);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(67, 97, 238, 0.1);
+            border-radius: 50%;
+            border-top-color: var(--primary-color);
+            margin: 0 auto 20px;
+            animation: spin 1s linear infinite;
+        }
+
+        /* Table Container */
+        .table-container {
+            background: var(--card-bg);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            animation: fadeInUp 0.8s ease 0.4s backwards;
+            margin-bottom: 30px;
+        }
+
+        .table-header {
+            padding: 25px 30px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .table-header h2 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            max-height: 600px;
+            scrollbar-width: thin;
+            scrollbar-color: var(--primary-color) transparent;
+        }
+
+        .table-wrapper::-webkit-scrollbar {
+            height: 8px;
+            width: 8px;
+        }
+
+        .table-wrapper::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .table-wrapper::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 4px;
+        }
+
+        .excelTable {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .excelTable thead {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .excelTable th {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 16px 20px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+            position: relative;
+        }
+
+        .excelTable th:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 20%;
+            height: 60%;
+            width: 1px;
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .excelTable td {
+            padding: 14px 20px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            font-size: 14px;
+            white-space: nowrap;
+            transition: var(--transition);
+        }
+
+        .excelTable tbody tr {
+            transition: var(--transition);
+        }
+
+        .excelTable tbody tr:hover {
+            background: rgba(67, 97, 238, 0.05);
+            transform: scale(1.005);
+        }
+
+        .excelTable tbody tr:nth-child(even) {
+            background: rgba(0, 0, 0, 0.02);
+        }
+
+        /* Fecha secondary row */
+        .fecha-row {
+            background: rgba(67, 97, 238, 0.1);
+            font-size: 12px;
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .fecha-row td {
+            padding: 8px 20px;
+            border-bottom: 1px solid rgba(67, 97, 238, 0.2);
+        }
+
+        /* Horario highlight */
+        .horario-cell {
+            font-family: monospace;
+            font-weight: 500;
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            z-index: 1001;
+        }
+
+        .toast {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 10px;
+            box-shadow: var(--card-shadow);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transform: translateX(100%);
+            opacity: 0;
+            animation: slideIn 0.3s ease forwards;
+            max-width: 350px;
+        }
+
+        .toast.success {
+            border-left: 4px solid var(--success-color);
+        }
+
+        .toast.error {
+            border-left: 4px solid var(--danger-color);
+        }
+
+        .toast.warning {
+            border-left: 4px solid var(--warning-color);
+        }
+
+        .toast.info {
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .toast i {
+            font-size: 24px;
+        }
+
+        .toast.success i { color: var(--success-color); }
+        .toast.error i { color: var(--danger-color); }
+        .toast.warning i { color: var(--warning-color); }
+        .toast.info i { color: var(--primary-color); }
+
+        .toast-content h4 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .toast-content p {
+            font-size: 13px;
+            color: var(--gray-color);
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes slideIn {
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .date-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .date-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .table-header {
+                flex-direction: column;
+                gap: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo-container">
+                <div class="logo">
+                    <i class="fas fa-calendar-week"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>Asistencia</h1>
+                    <p>Entradas y salidas</p>
+                </div>
+            </div>
+            <div class="header-controls">
+                <button class="theme-toggle" id="themeToggle">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Control Panel -->
+        <section class="control-panel">
+            <div class="panel-title">
+                <i class="fas fa-cogs"></i>
+                <h2>Cargar Datos para Tabla Semanal</h2>
+            </div>
+            <div class="file-upload-area" id="fileUploadArea">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <p>Arrastra tu archivo Excel o haz clic para seleccionar</p>
+                <span>Formatos soportados: .xlsx, .xls</span>
+                <input type="file" id="fileInput" accept=".xlsx, .xls">
+            </div>
+            
+            <!-- Date Input Panel -->
+            <div class="date-panel">
+                <div class="date-panel-title">
+                    <i class="fas fa-calendar-alt"></i>
+                    <h3>Selecciona las fechas a visualizar (formato: YYYY-MM-DD)</h3>
+                </div>
+                <div class="date-grid">
+                    <div class="date-input-item">
+                        <label for="dateJ">J (Jueves)</label>
+                        <input type="date" id="dateJ" value="2026-03-06">
+                    </div>
+                    <div class="date-input-item">
+                        <label for="dateV">V (Viernes)</label>
+                        <input type="date" id="dateV" value="2026-03-07">
+                    </div>
+                    <div class="date-input-item">
+                        <label for="dateS">S (Sábado)</label>
+                        <input type="date" id="dateS" value="2026-03-08">
+                    </div>
+                    <div class="date-input-item">
+                        <label for="dateD">D (Domingo)</label>
+                        <input type="date" id="dateD" value="2026-03-09">
+                    </div>
+                    <div class="date-input-item">
+                        <label for="dateL">L (Lunes)</label>
+                        <input type="date" id="dateL" value="2026-03-10">
+                    </div>
+                    <div class="date-input-item">
+                        <label for="dateM">M (Martes)</label>
+                        <input type="date" id="dateM" value="2026-03-11">
+                    </div>
+                    <div class="date-input-item">
+                        <label for="dateMI">MI (Miércoles)</label>
+                        <input type="date" id="dateMI" value="2026-03-12">
+                    </div>
+                </div>
+                <div class="date-actions">
+                    <button class="btn btn-outline" onclick="setDefaultDates()">
+                        <i class="fas fa-undo"></i> Restablecer fechas por defecto
+                    </button>
+                    <button class="btn btn-warning" onclick="applyCustomDates()">
+                        <i class="fas fa-check"></i> Aplicar fechas
+                    </button>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button class="btn btn-primary" onclick="handleFile()" id="processBtn">
+                    <i class="fas fa-play"></i> Procesar Archivo
+                </button>
+                <button class="btn btn-success" onclick="sortTableBySucursal()" id="sortBtn" disabled>
+                    <i class="fas fa-sort-alpha-down"></i> Ordenar por Sucursal
+                </button>
+                <button class="btn btn-outline" onclick="exportToExcel()" id="exportBtn" disabled>
+                    <i class="fas fa-file-export"></i> Exportar Tabla Semanal
+                </button>
+            </div>
+        </section>
+
+        <!-- Loading -->
+        <div class="loading" id="loadingIndicator">
+            <div class="loading-spinner"></div>
+            <p>Procesando datos...</p>
+        </div>
+
+        <!-- Tabla Semanal (Tabla 2) -->
+        <div class="table-container">
+            <div class="table-header">
+                <h2>📊 Tabla Semanal de Asistencia por Empleado</h2>
+            </div>
+            <div class="table-wrapper">
+                <table class="excelTable" id="weeklyTable">
+                    <thead id="weeklyTableHeader">
+                        <!-- Dynamic header will be inserted here -->
+                    </thead>
+                    <tbody id="weeklyTableBody">
+                        <!-- Data will be inserted here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Toast Container -->
+        <div class="toast-container" id="toastContainer"></div>
+    </div>
+
+    <script>
+        // Configuración
+        const DIAS_SEMANA = ['J', 'V', 'S', 'D', 'L', 'M', 'MI'];
+        const DIAS_COMPLETOS = ['Jueves', 'Viernes', 'Sábado', 'Domingo', 'Lunes', 'Martes', 'Miércoles'];
+        const FILA_INICIO = 3;
+
+        // Variables globales
+        let rawData = [];
+        let weeklyData = [];
+        let currentWeekDates = ['2026-03-06', '2026-03-07', '2026-03-08', '2026-03-09', '2026-03-10', '2026-03-11', '2026-03-12'];
+        let isDarkMode = false;
+
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', function() {
+            initTheme();
+            initializeDateInputs();
+        });
+
+        // Inicializar inputs de fecha
+        function initializeDateInputs() {
+            document.getElementById('dateJ').value = currentWeekDates[0];
+            document.getElementById('dateV').value = currentWeekDates[1];
+            document.getElementById('dateS').value = currentWeekDates[2];
+            document.getElementById('dateD').value = currentWeekDates[3];
+            document.getElementById('dateL').value = currentWeekDates[4];
+            document.getElementById('dateM').value = currentWeekDates[5];
+            document.getElementById('dateMI').value = currentWeekDates[6];
+        }
+
+        // Restablecer fechas por defecto
+        function setDefaultDates() {
+            currentWeekDates = ['2026-03-06', '2026-03-07', '2026-03-08', '2026-03-09', '2026-03-10', '2026-03-11', '2026-03-12'];
+            initializeDateInputs();
+            
+            // Si ya hay datos cargados, actualizar la tabla
+            if (weeklyData.length > 0) {
+                createWeeklyTable();
+            }
+            
+            showToast('Fechas restablecidas a los valores por defecto', 'success');
+        }
+
+        // Aplicar fechas personalizadas
+        function applyCustomDates() {
+            const newDates = [
+                document.getElementById('dateJ').value,
+                document.getElementById('dateV').value,
+                document.getElementById('dateS').value,
+                document.getElementById('dateD').value,
+                document.getElementById('dateL').value,
+                document.getElementById('dateM').value,
+                document.getElementById('dateMI').value
+            ];
+            
+            // Validar que todas las fechas sean válidas
+            if (newDates.some(date => !date)) {
+                showToast('Todas las fechas deben ser seleccionadas', 'warning');
+                return;
+            }
+            
+            // Validar formato YYYY-MM-DD (ya viene por defecto del input date)
+            currentWeekDates = newDates;
+            
+            // Si ya hay datos cargados, actualizar la tabla
+            if (weeklyData.length > 0) {
+                createWeeklyTable();
+                showToast('Fechas actualizadas correctamente', 'success');
+            } else {
+                showToast('Fechas guardadas. Carga un archivo para ver los datos', 'info');
+            }
+        }
+
+        // Tema oscuro/claro
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme');
+            isDarkMode = savedTheme === 'dark';
+            updateTheme();
+        }
+
+        function toggleTheme() {
+            isDarkMode = !isDarkMode;
+            updateTheme();
+            localStorage.setItem('theme', isDarkMode ? 'dark' : 'light');
+            showToast('Tema cambiado', 'success');
+        }
+
+        function updateTheme() {
+            document.body.classList.toggle('dark-mode', isDarkMode);
+            const icon = document.querySelector('#themeToggle i');
+            icon.className = isDarkMode ? 'fas fa-sun' : 'fas fa-moon';
+        }
+
+        // Toast notifications
+        function showToast(message, type = 'info', duration = 3000) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            const icons = {
+                success: 'fas fa-check-circle',
+                error: 'fas fa-exclamation-circle',
+                warning: 'fas fa-exclamation-triangle',
+                info: 'fas fa-info-circle'
+            };
+
+            toast.innerHTML = `
+                <i class="${icons[type]}"></i>
+                <div class="toast-content">
+                    <h4>${type.charAt(0).toUpperCase() + type.slice(1)}</h4>
+                    <p>${message}</p>
+                </div>
+            `;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.animation = 'slideOut 0.3s ease forwards';
+                setTimeout(() => toast.remove(), 300);
+            }, duration);
+        }
+
+        // File handling
+        document.getElementById('fileUploadArea').addEventListener('dragover', (e) => {
+            e.preventDefault();
+            e.currentTarget.style.borderColor = '#4361ee';
+            e.currentTarget.style.background = 'rgba(67, 97, 238, 0.1)';
+        });
+
+        document.getElementById('fileUploadArea').addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            e.currentTarget.style.borderColor = '';
+            e.currentTarget.style.background = '';
+        });
+
+        document.getElementById('fileUploadArea').addEventListener('drop', (e) => {
+            e.preventDefault();
+            e.currentTarget.style.borderColor = '';
+            e.currentTarget.style.background = '';
+            
+            const file = e.dataTransfer.files[0];
+            if (file && (file.name.endsWith('.xlsx') || file.name.endsWith('.xls'))) {
+                document.getElementById('fileInput').files = e.dataTransfer.files;
+                showToast('Archivo listo para procesar', 'success');
+            } else {
+                showToast('Solo se aceptan archivos Excel', 'error');
+            }
+        });
+
+        function handleFile() {
+            const fileInput = document.getElementById('fileInput');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                showToast('Selecciona un archivo primero', 'warning');
+                return;
+            }
+
+            showLoading(true);
+            showToast('Procesando archivo...', 'info');
+
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    processExcelForWeeklyTable(data);
+                    showToast('Archivo procesado exitosamente', 'success');
+                } catch (error) {
+                    showToast('Error al procesar el archivo', 'error');
+                    console.error(error);
+                }
+                showLoading(false);
+            };
+            
+            reader.onerror = function() {
+                showToast('Error al leer el archivo', 'error');
+                showLoading(false);
+            };
+            
+            reader.readAsArrayBuffer(file);
+        }
+
+        function showLoading(show) {
+            const loading = document.getElementById('loadingIndicator');
+            const processBtn = document.getElementById('processBtn');
+            
+            if (show) {
+                loading.style.display = 'block';
+                processBtn.disabled = true;
+            } else {
+                loading.style.display = 'none';
+                processBtn.disabled = false;
+            }
+        }
+
+        function processExcelForWeeklyTable(data) {
+            try {
+                const workbook = XLSX.read(data, { type: 'array' });
+                const firstSheetName = workbook.SheetNames[0];
+                const worksheet = workbook.Sheets[firstSheetName];
+                
+                rawData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+                
+                // Procesar datos para la tabla semanal
+                weeklyData = processWeeklyData(rawData);
+                
+                // Crear la tabla semanal
+                createWeeklyTable();
+                
+                // Habilitar controles
+                document.getElementById('sortBtn').disabled = false;
+                document.getElementById('exportBtn').disabled = false;
+                
+                showToast(`Datos procesados: ${weeklyData.length} empleados`, 'success');
+                
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('Error al procesar el archivo', 'error');
+            }
+        }
+
+        function processWeeklyData(data) {
+            const rows = data.slice(FILA_INICIO);
+            const employeeMap = new Map();
+            
+            rows.forEach(rowData => {
+                if (!rowData || rowData.length < 6) return;
+                
+                const nombre = `${rowData[0] || ''} ${rowData[1] || ''}`.trim();
+                const sucursal = rowData[3] || '';
+                let fecha = rowData[4];
+                const hora = rowData[5] instanceof Date ? formatTime(rowData[5]) : rowData[5];
+                
+                // Convertir fecha a formato YYYY-MM-DD si es necesario
+                if (fecha instanceof Date) {
+                    fecha = formatDate(fecha);
+                }
+                
+                if (!nombre || !fecha || !hora) return;
+                
+                const key = `${nombre}|${sucursal}`;
+                
+                if (!employeeMap.has(key)) {
+                    employeeMap.set(key, {
+                        nombre: nombre,
+                        sucursal: sucursal,
+                        horarios: {}
+                    });
+                }
+                
+                const employee = employeeMap.get(key);
+                
+                // Determinar qué día de la semana es esta fecha
+                const fechaObj = new Date(fecha + 'T12:00:00'); // Mediodía para evitar problemas de zona horaria
+                const diaSemana = fechaObj.getDay(); // 0 = Domingo, 1 = Lunes, ..., 6 = Sábado
+                
+                // Mapeo de día a índice de nuestra semana (J=Jueves=4, V=Viernes=5, S=Sábado=6, D=Domingo=0, L=Lunes=1, M=Martes=2, MI=Miércoles=3)
+                let diaIndex;
+                switch(diaSemana) {
+                    case 0: diaIndex = 3; break; // Domingo -> D (índice 3)
+                    case 1: diaIndex = 4; break; // Lunes -> L (índice 4)
+                    case 2: diaIndex = 5; break; // Martes -> M (índice 5)
+                    case 3: diaIndex = 6; break; // Miércoles -> MI (índice 6)
+                    case 4: diaIndex = 0; break; // Jueves -> J (índice 0)
+                    case 5: diaIndex = 1; break; // Viernes -> V (índice 1)
+                    case 6: diaIndex = 2; break; // Sábado -> S (índice 2)
+                    default: diaIndex = -1;
+                }
+                
+                if (diaIndex === -1) return;
+                
+                // Almacenar la hora para este día
+                const diaKey = DIAS_SEMANA[diaIndex];
+                if (!employee.horarios[diaKey]) {
+                    employee.horarios[diaKey] = [];
+                }
+                employee.horarios[diaKey].push(hora);
+            });
+            
+            // Convertir mapa a array y procesar horarios
+            const result = [];
+            employeeMap.forEach(employee => {
+                // Para cada día, ordenar horas y tomar primera y última
+                const horariosProcesados = {};
+                
+                DIAS_SEMANA.forEach(dia => {
+                    if (employee.horarios[dia] && employee.horarios[dia].length > 0) {
+                        const horas = employee.horarios[dia].sort((a, b) => {
+                            const [h1, m1] = a.split(':').map(Number);
+                            const [h2, m2] = b.split(':').map(Number);
+                            return (h1 * 60 + m1) - (h2 * 60 + m2);
+                        });
+                        
+                        const entrada = horas[0];
+                        const salida = horas[horas.length - 1];
+                        horariosProcesados[dia] = `${entrada} - ${salida}`;
+                    } else {
+                        horariosProcesados[dia] = '---';
+                    }
+                });
+                
+                result.push({
+                    sucursal: employee.sucursal,
+                    nombre: employee.nombre,
+                    horarios: horariosProcesados
+                });
+            });
+            
+            return result;
+        }
+
+        function createWeeklyTable() {
+            const thead = document.getElementById('weeklyTableHeader');
+            const tbody = document.getElementById('weeklyTableBody');
+            
+            // Crear header principal
+            let headerHtml = '<tr><th rowspan="2">SUCURSAL</th><th rowspan="2">NOMBRE</th>';
+            
+            DIAS_SEMANA.forEach(dia => {
+                headerHtml += `<th>${dia}</th>`;
+            });
+            
+            headerHtml += '</tr>';
+            
+            // Crear fila de fechas (usando las fechas personalizadas en formato YYYY-MM-DD)
+            headerHtml += '<tr class="fecha-row">';
+            currentWeekDates.forEach(fecha => {
+                headerHtml += `<td>${fecha}</td>`;
+            });
+            headerHtml += '</tr>';
+            
+            thead.innerHTML = headerHtml;
+            
+            // Crear cuerpo de la tabla
+            tbody.innerHTML = '';
+            
+            weeklyData.forEach(item => {
+                const row = document.createElement('tr');
+                
+                let rowHtml = `
+                    <td>${item.sucursal || '—'}</td>
+                    <td>${item.nombre}</td>
+                `;
+                
+                DIAS_SEMANA.forEach(dia => {
+                    const horario = item.horarios[dia];
+                    const horarioClass = horario !== '---' ? 'horario-cell' : '';
+                    rowHtml += `<td class="${horarioClass}">${horario}</td>`;
+                });
+                
+                row.innerHTML = rowHtml;
+                tbody.appendChild(row);
+            });
+        }
+
+        function sortTableBySucursal() {
+            if (weeklyData.length === 0) return;
+            
+            weeklyData.sort((a, b) => {
+                // Primero por sucursal, luego por nombre
+                if (a.sucursal === b.sucursal) {
+                    return a.nombre.localeCompare(b.nombre);
+                }
+                return a.sucursal.localeCompare(b.sucursal);
+            });
+            
+            createWeeklyTable();
+            showToast('Tabla ordenada por sucursal', 'success');
+        }
+
+        function exportToExcel() {
+            if (weeklyData.length === 0) {
+                showToast('No hay datos para exportar', 'warning');
+                return;
+            }
+            
+            // Crear estructura para exportar
+            const exportData = [];
+            
+            // Header
+            const headerRow = ['SUCURSAL', 'NOMBRE', ...DIAS_SEMANA];
+            exportData.push(headerRow);
+            
+            // Fila de fechas (usando las fechas personalizadas en formato YYYY-MM-DD)
+            const fechaRow = ['', '', ...currentWeekDates];
+            exportData.push(fechaRow);
+            
+            // Datos
+            weeklyData.forEach(item => {
+                const row = [
+                    item.sucursal,
+                    item.nombre,
+                    ...DIAS_SEMANA.map(dia => item.horarios[dia] || '---')
+                ];
+                exportData.push(row);
+            });
+            
+            const worksheet = XLSX.utils.aoa_to_sheet(exportData);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, 'Tabla Semanal');
+            
+            const fecha = new Date().toISOString().split('T')[0];
+            XLSX.writeFile(workbook, `tabla_semanal_${fecha}.xlsx`);
+            
+            showToast('Archivo exportado exitosamente', 'success');
+        }
+
+        // Utilidades
+        function formatDate(date) {
+            if (!(date instanceof Date)) return date;
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function formatTime(date) {
+            if (!(date instanceof Date)) return date;
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            return `${hours}:${minutes}`;
+        }
+
+        // Event listeners
+        document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+    </script>
+</body>
+</html>
